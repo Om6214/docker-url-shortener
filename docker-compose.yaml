@@ -1,0 +1,50 @@
+version: "3.9"
+services:
+  frontend:
+    build: ./frontend
+    networks:
+      - app-network
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  backend:  
+    build: ./backend
+    networks:
+      - app-network
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://db:27017/url-shortener
+      - PORT=3000
+      - BASE_URL=http://backend:3000
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: mongo:6
+    networks:
+      - app-network
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    command: redis-server --appendonly yes
+    networks:
+      - app-network
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+networks:
+  app-network:
+
+volumes:
+  mongo-data:
+  redis-data:
